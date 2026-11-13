@@ -39,6 +39,16 @@
         "dbServerName": "[concat(parameters('appName'), '_PostgreSQL_Server')]",
         "dbName": "opr_db"
     },
-    "resources": [],
+    "resources": [
+        {
+            "type": "Microsoft.Web/serverfarms",
+            "apiVersion": "2023-12-01",
+            "name": "[variables('planName')]",
+            "location": "[parameters('location')]",
+            "kind": "linux",
+            "sku": { "name": "[parameters('appServiceSku')]" },
+            "properties": { "reserved": true }
+        }
+    ],
     "outputs": {}
 }
