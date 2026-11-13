@@ -35,7 +35,6 @@ def create_app():
   app.app_context().push()
   return app
 
-
 app = create_app()
 jwt = JWTManager(app)
 

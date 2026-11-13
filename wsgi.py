@@ -5,7 +5,6 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy import text
 from app import app
 
-
 @app.cli.command("init", help="Creates and initializes the database")
 def initialize():
   db.drop_all()
