@@ -33,7 +33,12 @@
             "type": "securestring"
         }
     },
-    "variables": {},
+    "variables": {
+        "planName": "[concat(parameters('appName'), '_plan')]",
+        "webAppName": "[parameters('appName')]",
+        "dbServerName": "[concat(parameters('appName'), '_PostgreSQL_Server')]",
+        "dbName": "opr_db"
+    },
     "resources": [],
     "outputs": {}
 }
