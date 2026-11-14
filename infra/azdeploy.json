@@ -6,6 +6,7 @@
             "type": "string",
             "minLength": 3,
             "maxLength": 20,
+            "defaultValue": "meei-opr-repository",
             "metadata": {
                 "description": "Base name for app"
             }
@@ -21,7 +22,7 @@
         },
         "dbAdminUser": {
             "type": "string",
-            "defaultValue": "admin"
+            "defaultValue": "opradmin"
         },
         "dbAdminPassword": {
             "type": "securestring"
@@ -37,10 +38,10 @@
         }
     },
     "variables": {
-        "planName": "[concat(parameters('appName'), '_plan')]",
+        "planName": "[concat(parameters('appName'), '-plan')]",
         "webAppName": "[parameters('appName')]",
-        "dbServerName": "[concat(parameters('appName'), '_dbServer')]",
-        "dbName": "[concat(parameters('appName'), '_db')]"
+        "dbServerName": "[concat(parameters('appName'), '-db-server')]",
+        "dbName": "[concat(parameters('appName'), '-db')]"
     },
     "resources": [
         {
@@ -103,7 +104,7 @@
         {
             "type": "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules",
             "apiVersion": "2024-08-01",
-            "name": "[concat(variables('dbServerName'), '/AllowAzureServices')]",
+            "name": "[concat(variables('dbServerName'), '/allow-azure-services')]",
             "dependsOn": [
                 "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers/databases', variables('dbServerName'), variables('dbName'))]"
             ],
@@ -115,9 +116,9 @@
         {
             "type": "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules",
             "apiVersion": "2024-08-01",
-            "name": "[concat(variables('dbServerName'), '/AllowMyIp')]",
+            "name": "[concat(variables('dbServerName'), '/allow-my-ip')]",
             "dependsOn": [
-                "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers/firewallRules', variables('dbServerName'), 'AllowAzureServices')]"
+                "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers/firewallRules', variables('dbServerName'), 'allow-azure-services')]"
             ],
             "properties": {
                 "startIpAddress": "[parameters('myIpAddress')]",
