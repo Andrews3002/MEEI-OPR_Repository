@@ -7,6 +7,7 @@
 - created the ARM template the list the resources needed to run the app like the service plan, web app instance, database etc.
 - tested the deployment of the resources specifically the app service plan and the app service to later put the application code onto and deploy a database alongside
 - added the dbserver, postgresql database itself and 2 firewall rules so that azure services can access the database and my device can access the database to migrate the web app's data
+- added configurations to the app service to allow it to successully connect to the database
 
 
 #*Challenges or Difficulties*

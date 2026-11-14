@@ -124,6 +124,25 @@
                 "startIpAddress": "[parameters('myIpAddress')]",
                 "endIpAddress": "[parameters('myIpAddress')]"
             }
+        },
+        {
+            "type": "Microsoft.Web/sites/config",
+            "apiVersion": "2023-12-01",
+            "name": "[concat(variables('webAppName'), '/appsettings')]",
+            "dependsOn": [
+                "[resourceId('Microsoft.Web/sites', variables('webAppName'))]",
+                "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers/databases', variables('dbServerName'), variables('dbName'))]"
+            ],
+            "properties": {
+                "SCM_DO_BUILD_DURING_DEPLOYMENT": "true",
+                "SQLALCHEMY_DATABASE_URI": "[concat('postgresql://', parameters('dbAdminUser'), ':', uriComponent(parameters('dbAdminPassword')), '@', variables('dbServerName'), '.postgres.database.azure.com:5432/', variables('dbName'), '?sslmode=require')]",
+                "SECRET_KEY": "[parameters('flaskSecretKey')]",
+                "JWT_SECRET_KEY": "[parameters('jwtSecretKey')]",
+                "PREFERRED_URL_SCHEME": "https",
+                "JWT_ACCESS_COOKIE_NAME": "access_token_cookie",
+                "JWT_REFRESH_COOKIE_NAME": "refresh_token_cookie",
+                "JWT_TOKEN_LOCATION": "cookies"
+            }
         }
     ],
     "outputs": {}
