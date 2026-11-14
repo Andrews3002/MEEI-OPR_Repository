@@ -5,6 +5,8 @@
 - changed the pool recycle interval from 1 to 1800
 - created the resouce group to hold the app and it's resources
 - created the ARM template the list the resources needed to run the app like the service plan, web app instance, database etc.
+- tested the deployment of the resources specifically the app service plan and the app service to later put the application code onto and deploy a database alongside
+- added the dbserver, postgresql database itself and 2 firewall rules so that azure services can access the database and my device can access the database to migrate the web app's data
 
 
 #*Challenges or Difficulties*
