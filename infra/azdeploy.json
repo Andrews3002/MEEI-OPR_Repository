@@ -6,7 +6,6 @@
             "type": "string",
             "minLength": 3,
             "maxLength": 20,
-            "defaultValue": "meei-opr-repository",
             "metadata": {
                 "description": "Base name for app"
             }
@@ -21,8 +20,7 @@
             "allowedValues": ["F1", "B1", "B2", "S1"]
         },
         "dbAdminUser": {
-            "type": "string",
-            "defaultValue": "opradmin"
+            "type": "string"
         },
         "dbAdminPassword": {
             "type": "securestring"
@@ -35,19 +33,26 @@
         },
         "myIpAddress": {
             "type": "string"
+        },
+        "planName": {
+            "type": "string"
+        },
+        "webAppName": {
+            "type": "string"
+        },
+        "dbServerName": {
+            "type": "string"
+        },
+        "dbName": {
+            "type": "string"
         }
     },
-    "variables": {
-        "planName": "[concat(parameters('appName'), '-plan')]",
-        "webAppName": "[parameters('appName')]",
-        "dbServerName": "[concat(parameters('appName'), '-db-server')]",
-        "dbName": "[concat(parameters('appName'), '-db')]"
-    },
+    "variables": {},
     "resources": [
         {
             "type": "Microsoft.Web/serverfarms",
             "apiVersion": "2023-12-01",
-            "name": "[variables('planName')]",
+            "name": "[parameters('planName')]",
             "location": "[parameters('location')]",
             "kind": "linux",
             "sku": { "name": "[parameters('appServiceSku')]" },
@@ -56,14 +61,14 @@
         {
             "type": "Microsoft.Web/sites",
             "apiVersion": "2023-12-01",
-            "name": "[variables('webAppName')]",
+            "name": "[parameters('webAppName')]",
             "location": "[parameters('location')]",
             "kind": "app,linux",
             "dependsOn": [
-                "[resourceId('Microsoft.Web/serverfarms', variables('planName'))]"
+                "[resourceId('Microsoft.Web/serverfarms', parameters('planName'))]"
             ],
             "properties": {
-                "serverFarmId": "[resourceId('Microsoft.Web/serverfarms', variables('planName'))]",
+                "serverFarmId": "[resourceId('Microsoft.Web/serverfarms', parameters('planName'))]",
                 "httpsOnly": true,
                 "siteConfig": {
                     "linuxFxVersion": "PYTHON|3.12",
@@ -76,7 +81,7 @@
         {
             "type": "Microsoft.DBforPostgreSQL/flexibleServers",
             "apiVersion": "2024-08-01",
-            "name": "[variables('dbServerName')]",
+            "name": "[parameters('dbServerName')]",
             "location": "[parameters('location')]",
             "sku": { "name": "Standard_B1ms", "tier": "Burstable" },
             "properties": {
@@ -95,18 +100,18 @@
         {
             "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
             "apiVersion": "2024-08-01",
-            "name": "[concat(variables('dbServerName'), '/', variables('dbName'))]",
+            "name": "[concat(parameters('dbServerName'), '/', parameters('dbName'))]",
             "dependsOn": [
-                "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('dbServerName'))]"
+                "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', parameters('dbServerName'))]"
             ],
             "properties": { "charset": "UTF8", "collation": "en_US.utf8" }
         },
         {
             "type": "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules",
             "apiVersion": "2024-08-01",
-            "name": "[concat(variables('dbServerName'), '/allow-azure-services')]",
+            "name": "[concat(parameters('dbServerName'), '/allow-azure-services')]",
             "dependsOn": [
-                "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers/databases', variables('dbServerName'), variables('dbName'))]"
+                "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers/databases', parameters('dbServerName'), parameters('dbName'))]"
             ],
             "properties": {
                 "startIpAddress": "0.0.0.0",
@@ -116,9 +121,9 @@
         {
             "type": "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules",
             "apiVersion": "2024-08-01",
-            "name": "[concat(variables('dbServerName'), '/allow-my-ip')]",
+            "name": "[concat(parameters('dbServerName'), '/allow-my-ip')]",
             "dependsOn": [
-                "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers/firewallRules', variables('dbServerName'), 'allow-azure-services')]"
+                "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers/firewallRules', parameters('dbServerName'), 'allow-azure-services')]"
             ],
             "properties": {
                 "startIpAddress": "[parameters('myIpAddress')]",
@@ -128,19 +133,19 @@
         {
             "type": "Microsoft.Web/sites/config",
             "apiVersion": "2023-12-01",
-            "name": "[concat(variables('webAppName'), '/appsettings')]",
+            "name": "[concat(parameters('webAppName'), '/appsettings')]",
             "dependsOn": [
-                "[resourceId('Microsoft.Web/sites', variables('webAppName'))]",
-                "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers/databases', variables('dbServerName'), variables('dbName'))]"
+                "[resourceId('Microsoft.Web/sites', parameters('webAppName'))]",
+                "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers/databases', parameters('dbServerName'), parameters('dbName'))]"
             ],
             "properties": {
                 "SCM_DO_BUILD_DURING_DEPLOYMENT": "true",
-                "SQLALCHEMY_DATABASE_URI": "[concat('postgresql://', parameters('dbAdminUser'), ':', uriComponent(parameters('dbAdminPassword')), '@', variables('dbServerName'), '.postgres.database.azure.com:5432/', variables('dbName'), '?sslmode=require')]",
+                "SQLALCHEMY_DATABASE_URI": "[concat('postgresql://', parameters('dbAdminUser'), ':', uriComponent(parameters('dbAdminPassword')), '@', parameters('dbServerName'), '.postgres.database.azure.com:5432/', parameters('dbName'), '?sslmode=require')]",
                 "SECRET_KEY": "[parameters('flaskSecretKey')]",
                 "JWT_SECRET_KEY": "[parameters('jwtSecretKey')]",
                 "PREFERRED_URL_SCHEME": "https",
-                "JWT_ACCESS_COOKIE_NAME": "access_token_cookie",
-                "JWT_REFRESH_COOKIE_NAME": "refresh_token_cookie",
+                "JWT_ACCESS_COOKIE_NAME": "access_token",
+                "JWT_REFRESH_COOKIE_NAME": "refresh_token",
                 "JWT_TOKEN_LOCATION": "cookies"
             }
         }
